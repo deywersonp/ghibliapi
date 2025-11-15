@@ -16,6 +16,20 @@ app.use((req, res, next) => {
   next()
 })
 
+app.use((req, res, next) => {
+  req.customSearch = {}
+  const reservedParams = ['fields', 'limit', '_sort', '_order', '_page', '_start', '_end']
+
+  Object.keys(req.query).forEach(param => {
+    if (!reservedParams.includes(param)) {
+      req.customSearch[param] = req.query[param]
+      delete req.query[param]
+    }
+  })
+
+  next()
+})
+
 app.use(jsonServer.defaults({
   logger: process.env.NODE_ENV !== 'production'
 }))
@@ -38,6 +52,33 @@ router.render = (req, res) => {
   const maxLimit = 250
   var data = res.locals.data
   var query = url.parse(req.originalUrl, true).query
+
+  if (req.customSearch && Object.keys(req.customSearch).length > 0 && data.constructor === Array) {
+    Object.keys(req.customSearch).forEach(param => {
+      const searchTerm = req.customSearch[param].toLowerCase()
+      data = data.filter((item) => {
+        const fieldValue = item[param]
+        if (fieldValue === null || fieldValue === undefined) return false
+
+        if (typeof fieldValue === 'string') {
+          return fieldValue.toLowerCase().includes(searchTerm)
+        }
+
+        if (typeof fieldValue === 'number') {
+          return fieldValue.toString().includes(searchTerm)
+        }
+
+        if (Array.isArray(fieldValue)) {
+          return fieldValue.some(val =>
+            val && val.toString().toLowerCase().includes(searchTerm)
+          )
+        }
+
+        return false
+      })
+    })
+  }
+
   if (query.fields) {
     var fields = query.fields.split(',')
     if (data.constructor === Array) {

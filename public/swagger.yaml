@@ -46,6 +46,17 @@ info:
         - Call the people listed under this endpoint with `/people/<uuid>`
         - Combine these results
 
+    # Flexible Search
+      All endpoints support flexible, case-insensitive, partial matching on any field. You can filter results by adding query parameters matching the field names. Examples:
+        - `/films?title=totoro` - Search for films with "totoro" in the title
+        - `/films?director=miyazaki` - Search for films by directors with "miyazaki" in their name
+        - `/people?name=ashitaka` - Search for people with "ashitaka" in their name
+        - `/species?classification=spirit` - Search for species with "spirit" in classification
+        - `/locations?climate=continental` - Search for locations with "continental" in climate
+
+      You can combine multiple search parameters:
+        - `/films?director=miyazaki&release_date=1988` - Films by Miyazaki released in 1988
+
 
     # Use Case
       There are numerous ways for users to interact with the platform. For example, with the "people" API, users can get customized information about people, such as eye and hair color. Another example is using the "species"" API to find the different films each creature appears in. A more concrete case study is listed below:
@@ -129,17 +140,37 @@ paths:
       summary: Return all films
       description: |
         The Films endpoint returns information about all of the Studio Ghibli films.
+
+        Supports flexible search on any field (title, director, producer, release_date, etc.) with partial, case-insensitive matching.
       tags:
         - Films
       parameters:
-        - fields:
-          name: fields
+        - name: title
+          in: query
+          description: search for films by title (partial, case-insensitive)
+          required: false
+          type: string
+        - name: director
+          in: query
+          description: search for films by director (partial, case-insensitive)
+          required: false
+          type: string
+        - name: producer
+          in: query
+          description: search for films by producer (partial, case-insensitive)
+          required: false
+          type: string
+        - name: release_date
+          in: query
+          description: search for films by release date (partial match)
+          required: false
+          type: string
+        - name: fields
           in: query
           description: comma-separated list of fields to include in the response
           required: false
           type: string
-        - limit:
-          name: limit
+        - name: limit
           in: query
           required: false
           description: amount of results (default 50) (maximum 250)
